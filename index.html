@@ -2,874 +2,266 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Turf London Winter Festival 2027 — Team Planner</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Firebase v10 Compat SDKs for Realtime Database -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
+          colors: {
+            brand: { 500: '#10b981', 600: '#059669' }
           }
         }
       }
     };
   </script>
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen overflow-x-hidden transition-colors duration-200">
-  <!-- Header -->
-  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
-      <div class="flex items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-white font-extrabold text-base sm:text-lg">
-            T
-          </div>
-          <div class="min-w-0">
-            <h1 class="text-sm sm:text-xl font-extrabold tracking-tight flex flex-wrap items-center gap-1.5 sm:gap-2 leading-tight">
-              <span class="truncate">Turf London 2027</span>
-              <span id="sync-badge" class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-500/15 text-slate-600 dark:text-slate-300 border border-slate-500/30 shrink-0">
-                <span id="sync-dot" class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-slate-400"></span>
-                <span id="sync-text">Connecting...</span>
-              </span>
-            </h1>
-            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Decider movements & sub-team planner</p>
-          </div>
-        </div>
-        <!-- Mobile-only quick theme toggle -->
-        <button onclick="toggleTheme()" class="sm:hidden p-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition shrink-0" title="Toggle Light/Dark Mode">
-          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-        </button>
-      </div>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
-      <!-- Action Buttons (horizontally scrollable pill strip on mobile) -->
-      <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 sm:pb-0 -mx-3 px-3 sm:mx-0 sm:px-0">
-        <button onclick="autoSuggest()" class="shrink-0 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-          <span>Auto-Suggest</span>
-        </button>
-        <button onclick="copySummary()" class="shrink-0 px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-          <span>WhatsApp</span>
-        </button>
-        <button onclick="copyInviteLink()" class="shrink-0 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5" title="Copy secret invite link for WhatsApp">
-          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-          <span>Invite</span>
-        </button>
-        <button onclick="confirmReset()" class="shrink-0 px-3 py-2 rounded-xl bg-slate-200 hover:bg-red-100 dark:bg-slate-800 dark:hover:bg-red-950/60 text-slate-600 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400 text-xs sm:text-sm font-medium transition" title="Reset Data">
-          Reset
-        </button>
-        <button onclick="toggleTheme()" class="hidden sm:inline-flex shrink-0 p-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition" title="Toggle Light/Dark Mode">
-          <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-          <svg id="theme-icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Inline Editable Team Roster Bar -->
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-2.5">
-      <div class="flex items-center gap-1.5 sm:gap-2 text-xs overflow-x-auto pb-0.5 sm:pb-0 -mx-3 px-3 sm:mx-0 sm:px-0">
-        <span class="font-bold uppercase tracking-wider text-slate-400 mr-0.5 shrink-0 text-[10px] sm:text-xs">Roster:</span>
-        <div id="roster-bar" class="flex items-center gap-1.5 sm:gap-2 flex-nowrap sm:flex-wrap"></div>
-      </div>
-    </div>
-
-    <!-- Navigation Tabs -->
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 grid grid-cols-2 sm:flex sm:gap-1 border-t border-slate-200 dark:border-slate-800/80 pt-1">
-      <button id="tab-btn-skills" onclick="switchTab('skills')" class="px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition text-center">
-        1. Skills Matrix
-      </button>
-      <button id="tab-btn-board" onclick="switchTab('board')" class="px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition text-center">
-        2. Sub-Team Board
-      </button>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-20">
-    <!-- TAB 1: SKILLS MATRIX -->
-    <section id="tab-skills" class="space-y-4">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div class="p-3.5 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h2 class="text-sm sm:text-lg font-extrabold">Decider Movements Skills Matrix</h2>
-            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Rate 1–5, enter TTB max set, and max lifts in kg. Swipe table left/right on mobile.</p>
-          </div>
-          <span class="text-[10px] sm:text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 w-fit">
-            Edits sync live to all teammates
-          </span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[780px]">
-            <thead>
-              <tr id="skills-thead-row" class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-[11px] sm:text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400"></tr>
-            </thead>
-            <tbody id="skills-tbody"></tbody>
-          </table>
+  <!-- Lock Screen -->
+  <div id="lockScreen" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+      <div class="mb-4 flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400 font-bold text-lg">T</div>
+        <div>
+          <h2 class="text-lg font-bold text-white">Team Access Required</h2>
+          <p class="text-xs text-slate-400">Turf London Winter Festival 2027</p>
         </div>
       </div>
-    </section>
-
-    <!-- TAB 2: SUB-TEAM BOARD -->
-    <section id="tab-board" class="hidden space-y-6">
-      <!-- Event 1: Power Station -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h2 class="text-base sm:text-lg font-extrabold">Power Station — 3 Fixed M/F Pairs</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">16 min AMRAP. Everyone rotates Part A (Assault Bike) → Part B (Task) → Rest when Part B finishes.</p>
-          </div>
-          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 w-fit">
-            Decider: Rope / Wallballs / TTB
-          </span>
-        </div>
-        <div id="ps-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
-      </div>
-
-      <!-- Event 2: Lock, Stock & Two Barrels -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h2 class="text-base sm:text-lg font-extrabold">Lock, Stock & Two Barrels — 16 min Time Cap</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Females lift first, Males use the remaining time. Once a male lifts, females are finished.</p>
-          </div>
-          <div id="ls-totals" class="flex flex-wrap items-center gap-2 text-xs font-bold"></div>
-        </div>
-        <div id="ls-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
-      </div>
-
-      <!-- Event 3: The Underground -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h2 class="text-base sm:text-lg font-extrabold">The Underground — 120kg Worm & Synchro Burpees</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">For Time (16 min cap). 4 athletes hold the worm off the floor while 3 pairs rotate 10 synchro line-facing burpees each (30 total per round).</p>
-          </div>
-          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 w-fit">
-            3 Burpee Pairs (10 each) / 4 Worm Holders
-          </span>
-        </div>
-        <div id="ug-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Reset Confirmation Modal -->
-  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
-      <h3 class="text-lg font-extrabold">Reset Team Planner?</h3>
-      <p class="text-sm text-slate-500 dark:text-slate-400">This will restore default names, clear all ratings/lifts, and sync the reset to all teammates.</p>
-      <div class="flex justify-end gap-2">
-        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-semibold">Cancel</button>
-        <button onclick="executeReset()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold">Yes, Reset</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-semibold shadow-xl"></div>
-
-  <!-- Team Access Lock Screen (shown if ?team= key is missing) -->
-  <div id="auth-gate" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/95 backdrop-blur-md p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl text-slate-100">
-      <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center font-extrabold text-xl shadow-lg">T</div>
-      <div>
-        <h2 class="text-lg font-extrabold">Team Access Required</h2>
-        <p class="text-xs text-slate-400 mt-1">Open the invite link from your team's WhatsApp group, or enter the team access code below.</p>
-      </div>
+      <p class="mb-4 text-sm text-slate-300">Enter your team secret code from WhatsApp (or open the full invite link) to sync live.</p>
       <form onsubmit="submitTeamKey(event)" class="space-y-3">
-        <input id="team-key-input" type="password" placeholder="Enter team access code" class="w-full rounded-xl bg-slate-800 border border-slate-700 focus:border-emerald-500 px-3.5 py-2.5 text-sm font-semibold outline-none" required />
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition">Unlock Planner</button>
+        <input id="teamKeyInput" type="text" placeholder="Enter team secret code..." required
+          class="w-full rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none" />
+        <button type="submit"
+          class="w-full rounded-xl bg-emerald-500 py-3 text-sm font-semibold text-slate-950 hover:bg-emerald-400 active:scale-[0.98] transition">
+          Unlock Team Board
+        </button>
       </form>
     </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = 'turf_london_2027_planner_v1';
-    const TEAM_KEY_STORAGE = 'turf_london_2027_team_key';
-    const BASE_DB_PATH = 'turf_winter_2027_team_state';
-    let teamKey = new URLSearchParams(window.location.search).get('team') || localStorage.getItem(TEAM_KEY_STORAGE) || '';
-    if (teamKey) {
-      localStorage.setItem(TEAM_KEY_STORAGE, teamKey);
-    }
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-xl opacity-0 transition-opacity duration-200 dark:bg-slate-800 border border-slate-700"></div>
 
+  <!-- Reset Confirm Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+      <h3 class="text-base font-bold">Reset Entire Team Board?</h3>
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+        This resets all athlete names, ratings, lift maxes, and sub-team assignments back to defaults — and syncs live to everyone on the team link.
+      </p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closeResetModal()" class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Cancel</button>
+        <button onclick="confirmReset()" class="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/90">
+    <div class="mx-auto max-w-4xl px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="truncate text-base sm:text-lg font-extrabold tracking-tight">Turf Winter '27</h1>
+            <span id="syncBadge" class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>
+              Local Mode
+            </span>
+          </div>
+          <p class="truncate text-[11px] text-slate-500 dark:text-slate-400">3F / 3M Mixed Team Planner · Decider Movements</p>
+        </div>
+        <button onclick="toggleTheme()" aria-label="Toggle theme"
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-sm hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800">
+          <span id="themeIcon">☀️</span>
+        </button>
+      </div>
+
+      <!-- Single-Row Scrollable Action Bar -->
+      <div class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <button onclick="autoSuggest()"
+          class="shrink-0 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-sm hover:bg-emerald-400 active:scale-95 transition">
+          ⚡ Auto-Suggest Sub-Teams
+        </button>
+        <button onclick="copyWhatsApp()"
+          class="shrink-0 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800 active:scale-95 transition">
+          📋 WhatsApp Summary
+        </button>
+        <button onclick="copyInviteLink()"
+          class="shrink-0 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800 active:scale-95 transition">
+          🔗 Copy Invite Link
+        </button>
+        <button onclick="openResetModal()"
+          class="shrink-0 rounded-xl border border-rose-300/60 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-950 active:scale-95 transition">
+          Reset
+        </button>
+      </div>
+
+      <!-- Main Navigation Tabs -->
+      <div class="mt-3 grid grid-cols-2 gap-2">
+        <button id="tabBtnSkills" onclick="switchTab('skills')"
+          class="rounded-xl bg-slate-900 px-3 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm dark:bg-white dark:text-slate-950 transition">
+          1. Skills Matrix
+        </button>
+        <button id="tabBtnBoard" onclick="switchTab('board')"
+          class="rounded-xl bg-slate-200/80 px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 transition">
+          2. Sub-Team Board
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-4xl px-4 py-5 pb-16">
+
+    <!-- TAB 1: SKILLS MATRIX (TABBED BY ATHLETE) -->
+    <section id="viewSkills" class="space-y-4">
+      <!-- Athlete Roster Tabs -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div class="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Select Athlete
+        </div>
+        <div id="athleteTabs" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5"></div>
+      </div>
+
+      <!-- Active Athlete Single-Column Skill Cards -->
+      <div id="activeAthletePanel" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 2: SUB-TEAM BOARD -->
+    <section id="viewBoard" class="hidden space-y-6">
+
+      <!-- Event 1: Power Station -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-extrabold">Power Station</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">16 min AMRAP · 3 Fixed M/F Pairs · Rotate when Part B finishes</p>
+          </div>
+          <span id="psWarning" class="hidden rounded-full bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-600 dark:text-amber-400">⚠ Duplicate athlete</span>
+        </div>
+        <div id="powerStationCards" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Event 2: Lock, Stock & Two Barrels -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-extrabold">Lock, Stock & Two Barrels</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">16 min Cap · Females lift first, Males take remainder</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="lsWarning" class="hidden rounded-full bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-600 dark:text-amber-400">⚠ Duplicate athlete</span>
+            <span id="lsTotalBadge" class="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-extrabold text-emerald-600 dark:text-emerald-400">Total: 0 kg</span>
+          </div>
+        </div>
+        <div id="lockStockCards" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Event 3: The Underground -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-extrabold">The Underground</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">3 × M/F Pairs (10 Synchro Line-Facing Burpees each) · 4 hold 120kg Worm</p>
+          </div>
+          <span id="ugWarning" class="hidden rounded-full bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-600 dark:text-amber-400">⚠ Duplicate athlete</span>
+        </div>
+        <div id="undergroundCards" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    // =========================================
+    // FIREBASE CONFIGURATION
+    // =========================================
     const firebaseConfig = {
       apiKey: "AIzaSyDJg2H1hOjZQQrb0Tp-5VifrheDnuXaknY",
       authDomain: "winter-turf-27.firebaseapp.com",
-      databaseURL: "https://winter-turf-27-default-rtdb.europe-west1.firebasedatabase.app/",
       projectId: "winter-turf-27",
+      databaseURL: "https://winter-turf-27-default-rtdb.europe-west1.firebasedatabase.app/",
       storageBucket: "winter-turf-27.firebasestorage.app",
       messagingSenderId: "790879012332",
-      appId: "1:790879012332:web:f678fbb99a65eb1b00ecc9"
+      appId: "1:790879012332:web:f678fbb99a65eb1b00ecc9",
+      measurementId: "G-WXLVQMEFB3"
     };
 
     const MOVEMENTS = [
-      { id: 'rope', name: 'Rope Climbs (+ Burpees to target)', event: 'Power Station — Pair 1', type: 'rating' },
-      { id: 'wallballs', name: 'Partner Wallballs (6kg, 10/9ft)', event: 'Power Station — Pair 2', type: 'rating' },
-      { id: 'ttb', name: 'Synchro Toes-to-Bar (Max Set)', event: 'Power Station — Pair 3', type: 'reps' },
-      { id: 'gtoh', name: '1RM GTOH (Snatch / C&J / Press)', event: 'Lock, Stock & 2 Barrels', type: 'kg' },
-      { id: 'clean2fs', name: '1 Clean + 2 Front Squats', event: 'Lock, Stock & 2 Barrels', type: 'kg' },
-      { id: 'clean2fs_stoh', name: '1 Clean + 2 FS + 1 STOH', event: 'Lock, Stock & 2 Barrels', type: 'kg' }
+      { id: 'rope', label: 'Rope Climbs (+ burpees to target)', event: 'Power Station · Pair 1', type: 'rating', hint: '1 = avoid · 5 = confident' },
+      { id: 'wallballs', label: 'Partner Wallballs (6kg, 10/9ft)', event: 'Power Station · Pair 2', type: 'rating', hint: '1 = avoid · 5 = strong cadence' },
+      { id: 'ttb', label: 'Synchro Toes-to-Bar', event: 'Power Station · Pair 3', type: 'number', unit: 'reps', hint: 'Max unbroken set (reps)' },
+      { id: 'gtoh', label: '1RM GTOH (Snatch / C&J / Press)', event: 'Lock, Stock & 2 Barrels · Athlete 1', type: 'number', unit: 'kg', hint: 'Target max lift (kg)' },
+      { id: 'clean2fs', label: '1 Clean + 2 Front Squats', event: 'Lock, Stock & 2 Barrels · Athlete 2', type: 'number', unit: 'kg', hint: 'Target max complex (kg)' },
+      { id: 'clean2fs_stoh', label: '1 Clean + 2 FS + 1 STOH', event: 'Lock, Stock & 2 Barrels · Athlete 3', type: 'number', unit: 'kg', hint: 'Target max complex (kg)' }
     ];
 
     function getDefaultState() {
       return {
         theme: 'dark',
         athletes: [
-          { id: 'f1', gender: 'F', name: 'Emz', skills: { rope: 3, wallballs: 3, ttb: 3, burpees: 3, gtoh: 0, clean2fs: 0, clean2fs_stoh: 0 } },
-          { id: 'f2', gender: 'F', name: 'Beck', skills: { rope: 3, wallballs: 3, ttb: 3, burpees: 3, gtoh: 0, clean2fs: 0, clean2fs_stoh: 0 } },
-          { id: 'f3', gender: 'F', name: 'F3 (TBD)', skills: { rope: 3, wallballs: 3, ttb: 3, burpees: 3, gtoh: 0, clean2fs: 0, clean2fs_stoh: 0 } },
-          { id: 'm1', gender: 'M', name: 'Brett', skills: { rope: 3, wallballs: 3, ttb: 3, burpees: 3, gtoh: 0, clean2fs: 0, clean2fs_stoh: 0 } },
-          { id: 'm2', gender: 'M', name: 'Tadas', skills: { rope: 3, wallballs: 3, ttb: 3, burpees: 3, gtoh: 0, clean2fs: 0, clean2fs_stoh: 0 } },
-          { id: 'm3', gender: 'M', name: 'Peter', skills: { rope: 3, wallballs: 3, ttb: 3, burpees: 3, gtoh: 0, clean2fs: 0, clean2fs_stoh: 0 } }
+          { id: 'f1', name: 'Emz', gender: 'F', skills: { rope: 3, wallballs: 3, ttb: 0, gtoh: 0, clean2fs: 0, clean2fs_stoh: 0 } },
+          { id: 'f2', name: 'Beck', gender: 'F', skills: { rope: 3, wallballs: 3, ttb: 0, gtoh: 0, clean2fs: 0, clean2fs_stoh: 0 } },
+          { id: 'f3', name: 'F3 (TBD)', gender: 'F', skills: { rope: 3, wallballs: 3, ttb: 0, gtoh: 0, clean2fs: 0, clean2fs_stoh: 0 } },
+          { id: 'm1', name: 'Brett', gender: 'M', skills: { rope: 3, wallballs: 3, ttb: 0, gtoh: 0, clean2fs: 0, clean2fs_stoh: 0 } },
+          { id: 'm2', name: 'Tadas', gender: 'M', skills: { rope: 3, wallballs: 3, ttb: 0, gtoh: 0, clean2fs: 0, clean2fs_stoh: 0 } },
+          { id: 'm3', name: 'Peter', gender: 'M', skills: { rope: 3, wallballs: 3, ttb: 0, gtoh: 0, clean2fs: 0, clean2fs_stoh: 0 } }
         ],
         assignments: {
-          ps: {
-            p1: { m: 'm1', f: 'f1' },
-            p2: { m: 'm2', f: 'f2' },
-            p3: { m: 'm3', f: 'f3' }
-          },
-          ls: {
-            gtoh: { f: 'f1', m: 'm1' },
-            clean2fs: { f: 'f2', m: 'm2' },
-            clean2fs_stoh: { f: 'f3', m: 'm3' }
-          },
-          ug: {
-            b1: ['f1', 'm1'],
-            b2: ['f2', 'm2'],
-            b3: ['f3', 'm3']
-          }
+          ps: [
+            { m: 'm1', f: 'f1' },
+            { m: 'm2', f: 'f2' },
+            { m: 'm3', f: 'f3' }
+          ],
+          ls: [
+            { f: 'f1', m: 'm1' },
+            { f: 'f2', m: 'm2' },
+            { f: 'f3', m: 'm3' }
+          ],
+          ug: [
+            { m: 'm1', f: 'f1' },
+            { m: 'm2', f: 'f2' },
+            { m: 'm3', f: 'f3' }
+          ]
         }
       };
     }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.athletes) && parsed.assignments) {
-            return parsed;
-          }
-        }
-      } catch (e) {}
-      return getDefaultState();
-    }
-
-    let state = loadState();
+    let state = getDefaultState();
+    let selectedAthleteId = 'f1';
     let currentTab = 'skills';
-    let db = null;
+    let teamKey = null;
     let dbRef = null;
     let saveTimer = null;
     let isRemoteUpdate = false;
-    let lastLocalEditTime = 0;
 
-    function getAthlete(id) {
-      return state.athletes.find(a => a.id === id);
-    }
+    const LOCAL_KEY_PREFIX = 'turf_winter_2027_state_';
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[s]));
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      if (!toast) return;
-      toast.textContent = msg;
-      toast.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
-    }
-
-    function applyTheme() {
-      const html = document.documentElement;
-      if (state.theme === 'light') {
-        html.classList.remove('dark');
-      } else {
-        html.classList.add('dark');
-      }
-    }
-
-    function toggleTheme() {
-      state.theme = state.theme === 'light' ? 'dark' : 'light';
-      applyTheme();
-      saveState();
-    }
-
-    function setSyncStatus(status, text) {
-      const badge = document.getElementById('sync-badge');
-      const dot = document.getElementById('sync-dot');
-      const label = document.getElementById('sync-text');
-      if (!badge || !dot || !label) return;
-
-      badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ';
-      dot.className = 'w-2 h-2 rounded-full ';
-      label.textContent = text;
-
-      if (status === 'synced') {
-        badge.className += 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30';
-        dot.className += 'bg-emerald-500';
-      } else if (status === 'saving') {
-        badge.className += 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30';
-        dot.className += 'bg-amber-500 animate-pulse';
-      } else {
-        badge.className += 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30';
-        dot.className += 'bg-red-500';
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
-
-      if (dbRef && !isRemoteUpdate) {
-        lastLocalEditTime = Date.now();
-        setSyncStatus('saving', 'Saving...');
-        clearTimeout(saveTimer);
-        saveTimer = setTimeout(() => {
-          const payload = {
-            athletes: state.athletes,
-            assignments: state.assignments,
-            updatedAt: Date.now()
-          };
-          dbRef.set(payload)
-            .then(() => setSyncStatus('synced', 'Synced Live'))
-            .catch((err) => {
-              if (err && err.code === 'PERMISSION_DENIED') {
-                setSyncStatus('error', 'DB Rules Locked');
-              } else {
-                console.error('Firebase write error:', err);
-                setSyncStatus('error', 'Offline / Error');
-              }
-            });
-        }, 250);
-      }
-    }
-
-    function initFirebase() {
-      try {
-        if (typeof firebase === 'undefined') {
-          setSyncStatus('error', 'Offline (Local Only)');
-          return;
-        }
-        if (!firebase.apps.length) {
-          firebase.initializeApp(firebaseConfig);
-        }
-        db = firebase.database();
-        if (!teamKey) {
-          showAuthGate();
-          setSyncStatus('error', 'Locked');
-          return;
-        }
-        dbRef = db.ref(`${BASE_DB_PATH}/${teamKey}`);
-
-        db.ref('.info/connected').on('value', (snap) => {
-          if (snap.val() === true) {
-            setSyncStatus('synced', 'Synced Live');
-          } else {
-            setSyncStatus('error', 'Offline / Error');
-          }
-        });
-
-        dbRef.on('value', (snapshot) => {
-          const data = snapshot.val();
-          if (!data) {
-            dbRef.set({
-              athletes: state.athletes,
-              assignments: state.assignments,
-              updatedAt: Date.now()
-            }).catch(() => {});
-            return;
-          }
-
-          if (Date.now() - lastLocalEditTime < 500) return;
-
-          isRemoteUpdate = true;
-          if (Array.isArray(data.athletes)) state.athletes = data.athletes;
-          if (data.assignments) state.assignments = data.assignments;
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          } catch (e) {}
-
-          renderRosterBar();
-          renderSkillsTable();
-          renderBoard();
-          isRemoteUpdate = false;
-          setSyncStatus('synced', 'Synced Live');
-        }, (err) => {
-          if (err && err.code === 'PERMISSION_DENIED') {
-            setSyncStatus('error', 'DB Rules Locked');
-            showToast('Update Firebase RTDB Rules to allow read/write on /turf_winter_2027_team_state');
-          } else {
-            console.error('Firebase read error:', err);
-            setSyncStatus('error', 'Offline / Error');
-          }
-        });
-      } catch (e) {
-        console.error('Firebase init failed:', e);
-        setSyncStatus('error', 'Offline (Local Only)');
-      }
-    }
-
-    function switchTab(tab) {
-      currentTab = tab;
-      const skillsSec = document.getElementById('tab-skills');
-      const boardSec = document.getElementById('tab-board');
-      const btnSkills = document.getElementById('tab-btn-skills');
-      const btnBoard = document.getElementById('tab-btn-board');
-
-      if (tab === 'skills') {
-        skillsSec.classList.remove('hidden');
-        boardSec.classList.add('hidden');
-        btnSkills.className = 'px-4 py-2.5 text-sm font-bold border-b-2 border-emerald-500 text-emerald-600 dark:text-emerald-400 transition';
-        btnBoard.className = 'px-4 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition';
-      } else {
-        skillsSec.classList.add('hidden');
-        boardSec.classList.remove('hidden');
-        btnBoard.className = 'px-4 py-2.5 text-sm font-bold border-b-2 border-emerald-500 text-emerald-600 dark:text-emerald-400 transition';
-        btnSkills.className = 'px-4 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition';
-        renderBoard();
-      }
-    }
-
-    function renderRosterBar() {
-      const bar = document.getElementById('roster-bar');
-      if (!bar) return;
-      bar.innerHTML = state.athletes.map(a => {
-        const colors = a.gender === 'F'
-          ? 'bg-pink-500/10 border-pink-500/30 text-pink-600 dark:text-pink-400'
-          : 'bg-sky-500/10 border-sky-500/30 text-sky-600 dark:text-sky-400';
-        return `
-          <div class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border ${colors}">
-            <span class="text-[10px] font-extrabold opacity-75">${a.gender}</span>
-            <input
-              type="text"
-              value="${escapeHtml(a.name)}"
-              oninput="updateAthleteName('${a.id}', this.value, true)"
-              onchange="updateAthleteName('${a.id}', this.value, false)"
-              class="w-20 sm:w-24 bg-transparent font-semibold text-xs outline-none text-slate-900 dark:text-slate-100"
-            />
-          </div>
-        `;
-      }).join('');
-    }
-
-    function updateAthleteName(id, name, isTyping = false) {
-      const a = getAthlete(id);
-      if (a) {
-        a.name = isTyping ? name : (name.trim() || 'Unnamed');
-        saveState();
-        if (!isTyping) {
-          renderRosterBar();
-          renderSkillsTable();
-          renderBoard();
-        }
-      }
-    }
-
-    function updateSkill(athleteId, moveId, val, skipRerender = false) {
-      const a = getAthlete(athleteId);
-      if (a) {
-        a.skills[moveId] = val;
-        saveState();
-        if (!skipRerender) {
-          renderSkillsTable();
-          if (currentTab === 'board') renderBoard();
-        }
-      }
-    }
-
-    function renderSkillsTable() {
-      const theadRow = document.getElementById('skills-thead-row');
-      const tbody = document.getElementById('skills-tbody');
-      if (!theadRow || !tbody) return;
-
-      theadRow.innerHTML = `
-        <th class="sticky left-0 z-10 bg-slate-50 dark:bg-slate-800/95 backdrop-blur-sm p-2.5 sm:p-3 font-bold min-w-[145px] sm:min-w-[210px] border-r border-slate-200 dark:border-slate-700/80">Decider Movement</th>
-        ${state.athletes.map(a => `
-          <th class="p-2.5 sm:p-3 text-center font-bold">
-            <span class="inline-flex items-center gap-1 whitespace-nowrap">
-              <span class="text-[10px] px-1.5 py-0.5 rounded-md ${a.gender === 'F' ? 'bg-pink-500/15 text-pink-600 dark:text-pink-400' : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'}">${a.gender}</span>
-              ${escapeHtml(a.name)}
-            </span>
-          </th>
-        `).join('')}
-      `;
-
-      tbody.innerHTML = MOVEMENTS.map(m => {
-        let rowHtml = `
-          <tr class="border-b border-slate-200 dark:border-slate-800/80 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition">
-            <td class="sticky left-0 z-10 bg-white dark:bg-slate-900 p-2.5 sm:p-3 border-r border-slate-200 dark:border-slate-800/80">
-              <div class="font-semibold text-xs sm:text-sm leading-snug">${escapeHtml(m.name)}</div>
-              <div class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(m.event)}</div>
-            </td>
-        `;
-        state.athletes.forEach(a => {
-          const val = a.skills[m.id];
-          if (m.type === 'rating') {
-            rowHtml += `
-              <td class="p-2 sm:p-3 text-center">
-                <div class="inline-flex items-center gap-0.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
-                  ${[1, 2, 3, 4, 5].map(n => `
-                    <button
-                      type="button"
-                      onclick="updateSkill('${a.id}', '${m.id}', ${n})"
-                      class="w-7 h-8 sm:h-7 rounded-lg text-xs font-bold transition ${
-                        val === n
-                          ? 'bg-emerald-600 text-white shadow-sm'
-                          : 'text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
-                      }"
-                    >${n}</button>
-                  `).join('')}
-                </div>
-              </td>
-            `;
-          } else {
-            rowHtml += `
-              <td class="p-2 sm:p-3 text-center">
-                <div class="relative inline-flex items-center">
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    value="${val || ''}"
-                    placeholder="—"
-                    oninput="updateSkill('${a.id}', '${m.id}', parseFloat(this.value) || 0, true)"
-                    onchange="updateSkill('${a.id}', '${m.id}', parseFloat(this.value) || 0, false)"
-                    class="w-20 text-center font-semibold text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-emerald-500 rounded-xl px-2 py-2.5 sm:py-2 pr-6 outline-none transition"
-                  />
-                  <span class="text-[10px] font-semibold text-slate-400 absolute right-2 pointer-events-none">${m.type === 'reps' ? 'reps' : 'kg'}</span>
-                </div>
-              </td>
-            `;
-          }
-        });
-        rowHtml += `</tr>`;
-        return rowHtml;
-      }).join('');
-    }
-
-    function selectOptions(genderFilter, selectedId) {
-      return state.athletes
-        .filter(a => !genderFilter || a.gender === genderFilter)
-        .map(a => `<option value="${a.id}" ${a.id === selectedId ? 'selected' : ''}>${escapeHtml(a.name)} (${a.gender})</option>`)
-        .join('');
-    }
-
-    function updateAssignment(section, key, subKey, value) {
-      if (section === 'ug') {
-        state.assignments.ug[key][subKey] = value;
-      } else {
-        state.assignments[section][key][subKey] = value;
-      }
-      saveState();
-      renderBoard();
-    }
-
-    function renderBoard() {
-      const ps = state.assignments.ps;
-      const psMIds = [ps.p1.m, ps.p2.m, ps.p3.m];
-      const psFIds = [ps.p1.f, ps.p2.f, ps.p3.f];
-
-      const psPairs = [
-        { key: 'p1', title: 'Pair 1', start: 'Starts on Bike', task: '2 Rope Climbs + 8 Burpees to target', move: 'rope' },
-        { key: 'p2', title: 'Pair 2', start: 'Starts on Part B', task: '20 Partner Wallballs (6kg)', move: 'wallballs' },
-        { key: 'p3', title: 'Pair 3', start: 'Starts on Rest', task: '12 Synchro Toes-to-Bar', move: 'ttb' }
-      ];
-
-      document.getElementById('ps-container').innerHTML = psPairs.map(p => {
-        const mSel = ps[p.key].m;
-        const fSel = ps[p.key].f;
-        const mDup = psMIds.filter(id => id === mSel).length > 1;
-        const fDup = psFIds.filter(id => id === fSel).length > 1;
-        const mVal = Number(getAthlete(mSel)?.skills[p.move] || 0);
-        const fVal = Number(getAthlete(fSel)?.skills[p.move] || 0);
-        const pairBadge = p.move === 'ttb'
-          ? `Min: ${Math.min(mVal, fVal)} · Sum: ${mVal + fVal} reps`
-          : `${mVal + fVal}/10`;
-        return `
-          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/50 border ${mDup || fDup ? 'border-amber-500/60' : 'border-slate-200 dark:border-slate-700/80'} p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-sm">${p.title}</span>
-              <div class="flex items-center gap-1.5">
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">${pairBadge}</span>
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${p.start}</span>
-              </div>
-            </div>
-            <div class="text-xs font-medium text-emerald-600 dark:text-emerald-400">${p.task}</div>
-            <div class="space-y-2">
-              <div>
-                <label class="text-[11px] font-semibold text-slate-500 block mb-1">Male Athlete ${mDup ? '<span class="text-amber-500">(Duplicate)</span>' : ''}</label>
-                <select onchange="updateAssignment('ps', '${p.key}', 'm', this.value)" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold outline-none focus:border-emerald-500">
-                  ${selectOptions('M', mSel)}
-                </select>
-              </div>
-              <div>
-                <label class="text-[11px] font-semibold text-slate-500 block mb-1">Female Athlete ${fDup ? '<span class="text-amber-500">(Duplicate)</span>' : ''}</label>
-                <select onchange="updateAssignment('ps', '${p.key}', 'f', this.value)" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold outline-none focus:border-emerald-500">
-                  ${selectOptions('F', fSel)}
-                </select>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // Lock, Stock & Two Barrels
-      const ls = state.assignments.ls;
-      const lsSlots = [
-        { key: 'gtoh', title: 'Athlete 1: 1RM GTOH', desc: 'Snatch / C&J / Press' },
-        { key: 'clean2fs', title: 'Athlete 2: 1 Clean + 2 FS', desc: 'Power or Squat Clean + 2 Front Squats' },
-        { key: 'clean2fs_stoh', title: 'Athlete 3: 1 Clean + 2 FS + 1 STOH', desc: 'Full complex overhead' }
-      ];
-      const lsFIds = lsSlots.map(s => ls[s.key].f);
-      const lsMIds = lsSlots.map(s => ls[s.key].m);
-
-      let fTotal = 0;
-      let mTotal = 0;
-      lsSlots.forEach(s => {
-        fTotal += Number(getAthlete(ls[s.key].f)?.skills[s.key] || 0);
-        mTotal += Number(getAthlete(ls[s.key].m)?.skills[s.key] || 0);
-      });
-
-      document.getElementById('ls-totals').innerHTML = `
-        <span class="px-2.5 py-1 rounded-full bg-pink-500/15 text-pink-600 dark:text-pink-400 border border-pink-500/30">F: ${fTotal} kg</span>
-        <span class="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">M: ${mTotal} kg</span>
-        <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">Total: ${fTotal + mTotal} kg</span>
-      `;
-
-      document.getElementById('ls-container').innerHTML = lsSlots.map(s => {
-        const fSel = ls[s.key].f;
-        const mSel = ls[s.key].m;
-        const fDup = lsFIds.filter(id => id === fSel).length > 1;
-        const mDup = lsMIds.filter(id => id === mSel).length > 1;
-        const fKg = getAthlete(fSel)?.skills[s.key] || 0;
-        const mKg = getAthlete(mSel)?.skills[s.key] || 0;
-        return `
-          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/50 border ${fDup || mDup ? 'border-amber-500/60' : 'border-slate-200 dark:border-slate-700/80'} p-4 space-y-3">
-            <div>
-              <div class="font-bold text-sm">${s.title}</div>
-              <div class="text-xs text-slate-500 dark:text-slate-400">${s.desc}</div>
-            </div>
-            <div class="space-y-2">
-              <div>
-                <label class="text-[11px] font-semibold text-slate-500 flex justify-between mb-1">
-                  <span>Female Lifter (First) ${fDup ? '<span class="text-amber-500">(Dup)</span>' : ''}</span>
-                  <span class="text-pink-500 font-bold">${fKg ? fKg + ' kg' : '—'}</span>
-                </label>
-                <select onchange="updateAssignment('ls', '${s.key}', 'f', this.value)" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold outline-none focus:border-emerald-500">
-                  ${selectOptions('F', fSel)}
-                </select>
-              </div>
-              <div>
-                <label class="text-[11px] font-semibold text-slate-500 flex justify-between mb-1">
-                  <span>Male Lifter (Second) ${mDup ? '<span class="text-amber-500">(Dup)</span>' : ''}</span>
-                  <span class="text-sky-500 font-bold">${mKg ? mKg + ' kg' : '—'}</span>
-                </label>
-                <select onchange="updateAssignment('ls', '${s.key}', 'm', this.value)" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold outline-none focus:border-emerald-500">
-                  ${selectOptions('M', mSel)}
-                </select>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // The Underground
-      const ug = state.assignments.ug;
-      if (!ug.b3) ug.b3 = ['f3', 'm3'];
-      const worm1 = state.athletes.filter(a => !ug.b1.includes(a.id));
-      const worm2 = state.athletes.filter(a => !ug.b2.includes(a.id));
-      const worm3 = state.athletes.filter(a => !ug.b3.includes(a.id));
-
-      document.getElementById('ug-container').innerHTML = [
-        { key: 'b1', title: 'Pair 1 (10 reps)', worm: worm1 },
-        { key: 'b2', title: 'Pair 2 (10 reps)', worm: worm2 },
-        { key: 'b3', title: 'Pair 3 (10 reps)', worm: worm3 }
-      ].map(r => {
-        const pair = ug[r.key];
-        const dup = pair[0] === pair[1];
-        return `
-          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/50 border ${dup ? 'border-amber-500/60' : 'border-slate-200 dark:border-slate-700/80'} p-4 space-y-3">
-            <div class="font-bold text-sm">${r.title} ${dup ? '<span class="text-xs text-amber-500 ml-1">(Duplicate athlete)</span>' : ''}</div>
-            <div class="grid grid-cols-2 gap-2">
-              <select onchange="updateAssignment('ug', '${r.key}', 0, this.value)" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold outline-none focus:border-emerald-500">
-                ${selectOptions(null, pair[0])}
-              </select>
-              <select onchange="updateAssignment('ug', '${r.key}', 1, this.value)" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold outline-none focus:border-emerald-500">
-                ${selectOptions(null, pair[1])}
-              </select>
-            </div>
-            <div class="pt-2 border-t border-slate-200 dark:border-slate-700/80">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Holding 120kg Worm:</span>
-              <div class="flex flex-wrap gap-1.5 mt-1.5">
-                ${r.worm.map(w => `
-                  <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">${escapeHtml(w.name)}</span>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function permute(arr) {
-      if (arr.length <= 1) return [arr];
-      const out = [];
-      for (let i = 0; i < arr.length; i++) {
-        const rest = arr.slice(0, i).concat(arr.slice(i + 1));
-        for (const p of permute(rest)) out.push([arr[i], ...p]);
-      }
-      return out;
-    }
-
-    function bestAssignment(ids, moves, isKg = false) {
-      const perms = permute(ids);
-      let best = perms[0];
-      let bestScore = -1;
-      const maxTtb = Math.max(1, ...ids.map(id => Number(getAthlete(id)?.skills.ttb || 0)));
-      for (const p of perms) {
-        let score = 0;
-        for (let i = 0; i < moves.length; i++) {
-          const val = Number(getAthlete(p[i])?.skills[moves[i]] || 0);
-          if (!isKg && moves[i] === 'ttb') {
-            score += (val / maxTtb) * 5;
-          } else {
-            score += val;
-          }
-        }
-        if (score > bestScore) {
-          bestScore = score;
-          best = p;
-        }
-      }
-      return best;
-    }
-
-    function autoSuggest() {
-      const mIds = state.athletes.filter(a => a.gender === 'M').map(a => a.id);
-      const fIds = state.athletes.filter(a => a.gender === 'F').map(a => a.id);
-
-      const psMoves = ['rope', 'wallballs', 'ttb'];
-      const bestPsM = bestAssignment(mIds, psMoves);
-      const bestPsF = bestAssignment(fIds, psMoves);
-      state.assignments.ps.p1 = { m: bestPsM[0], f: bestPsF[0] };
-      state.assignments.ps.p2 = { m: bestPsM[1], f: bestPsF[1] };
-      state.assignments.ps.p3 = { m: bestPsM[2], f: bestPsF[2] };
-
-      const lsMoves = ['gtoh', 'clean2fs', 'clean2fs_stoh'];
-      const bestLsF = bestAssignment(fIds, lsMoves, true);
-      const bestLsM = bestAssignment(mIds, lsMoves, true);
-      state.assignments.ls.gtoh = { f: bestLsF[0], m: bestLsM[0] };
-      state.assignments.ls.clean2fs = { f: bestLsF[1], m: bestLsM[1] };
-      state.assignments.ls.clean2fs_stoh = { f: bestLsF[2], m: bestLsM[2] };
-
-      // Everyone does 10 burpees (3 x M/F pairs) — keep balanced pairs
-      state.assignments.ug.b1 = [fIds[0], mIds[0]];
-      state.assignments.ug.b2 = [fIds[1], mIds[1]];
-      state.assignments.ug.b3 = [fIds[2], mIds[2]];
-
-      saveState();
-      switchTab('board');
-      showToast('Sub-teams optimized from your Skills Matrix!');
-    }
-
-    function copySummary() {
-      const name = id => getAthlete(id)?.name || '?';
-      const ps = state.assignments.ps;
-      const ls = state.assignments.ls;
-      const ug = state.assignments.ug;
-
-      const fTot = (getAthlete(ls.gtoh.f)?.skills.gtoh || 0)
-        + (getAthlete(ls.clean2fs.f)?.skills.clean2fs || 0)
-        + (getAthlete(ls.clean2fs_stoh.f)?.skills.clean2fs_stoh || 0);
-      const mTot = (getAthlete(ls.gtoh.m)?.skills.gtoh || 0)
-        + (getAthlete(ls.clean2fs.m)?.skills.clean2fs || 0)
-        + (getAthlete(ls.clean2fs_stoh.m)?.skills.clean2fs_stoh || 0);
-
-      const text = [
-        '*TURF LONDON WINTER FESTIVAL 2027 — SUB-TEAMS*',
-        '',
-        '*Power Station (M/F Pairs):*',
-        `• Pair 1 (Rope Climbs): ${name(ps.p1.m)} + ${name(ps.p1.f)}`,
-        `• Pair 2 (Wallballs): ${name(ps.p2.m)} + ${name(ps.p2.f)}`,
-        `• Pair 3 (Synchro TTB): ${name(ps.p3.m)} + ${name(ps.p3.f)}`,
-        '',
-        `*Lock, Stock & 2 Barrels (Est. ${fTot + mTot}kg total):*`,
-        `• 1RM GTOH: ${name(ls.gtoh.f)} (F) / ${name(ls.gtoh.m)} (M)`,
-        `• 1 Clean + 2 FS: ${name(ls.clean2fs.f)} (F) / ${name(ls.clean2fs.m)} (M)`,
-        `• 1 Clean + 2 FS + 1 STOH: ${name(ls.clean2fs_stoh.f)} (F) / ${name(ls.clean2fs_stoh.m)} (M)`,
-        '*The Underground (3 x 10 Burpee Pairs):*',
-        `• Pair 1 (10 reps): ${name(ug.b1[0])} + ${name(ug.b1[1])}`,
-        `• Pair 2 (10 reps): ${name(ug.b2[0])} + ${name(ug.b2[1])}`,
-        `• Pair 3 (10 reps): ${name(ug.b3?.[0] || 'f3')} + ${name(ug.b3?.[1] || 'm3')}`
-      ].join('\n');
-
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('WhatsApp summary copied!');
-      } catch (e) {
-        showToast('Could not copy automatically');
-      }
-      document.body.removeChild(ta);
-    }
-
-    function confirmReset() {
-      const m = document.getElementById('reset-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeResetModal() {
-      const m = document.getElementById('reset-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function executeReset() {
-      state = getDefaultState();
-      saveState();
-      applyTheme();
-      renderRosterBar();
-      renderSkillsTable();
-      renderBoard();
-      closeResetModal();
-      showToast('Planner reset to defaults');
-    }
-
-    function showAuthGate() {
-      const gate = document.getElementById('auth-gate');
-      if (gate) {
-        gate.classList.remove('hidden');
-        gate.classList.add('flex');
-      }
+    // =========================================
+    // INIT & AUTH KEY
+    // =========================================
+    function getUrlTeamKey() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('team')?.trim() || '';
     }
 
     function submitTeamKey(e) {
       e.preventDefault();
-      const input = document.getElementById('team-key-input');
-      const val = (input?.value || '').trim();
+      const val = document.getElementById('teamKeyInput').value.trim();
       if (!val) return;
       teamKey = val;
-      localStorage.setItem(TEAM_KEY_STORAGE, teamKey);
       try {
         if (window.location.protocol !== 'blob:') {
           const url = new URL(window.location.href);
@@ -877,45 +269,590 @@
           window.history.replaceState({}, '', url.toString());
         }
       } catch (err) {
-        // Ignore History API restrictions in sandboxed/blob preview frames
+        // Ignore in sandboxed/blob preview
       }
-      const gate = document.getElementById('auth-gate');
-      if (gate) {
-        gate.classList.add('hidden');
-        gate.classList.remove('flex');
+      document.getElementById('lockScreen').classList.add('hidden');
+      initAppWithKey();
+    }
+
+    function init() {
+      const key = getUrlTeamKey();
+      if (!key) {
+        document.getElementById('lockScreen').classList.remove('hidden');
+        applyTheme();
+        renderAll();
+        return;
       }
-      initFirebase();
+      teamKey = key;
+      initAppWithKey();
+    }
+
+    function initAppWithKey() {
+      // Load local fallback first
+      try {
+        const cached = localStorage.getItem(LOCAL_KEY_PREFIX + teamKey);
+        if (cached) {
+          state = Object.assign(getDefaultState(), JSON.parse(cached));
+        }
+      } catch (e) {}
+
+      applyTheme();
+      renderAll();
+
+      // Connect Firebase
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        dbRef = db.ref('turf_winter_2027_team_state/' + teamKey);
+
+        dbRef.on('value', (snap) => {
+          const data = snap.val();
+          setSyncBadge('synced');
+          if (data) {
+            isRemoteUpdate = true;
+            state = mergeState(getDefaultState(), data);
+            try { localStorage.setItem(LOCAL_KEY_PREFIX + teamKey, JSON.stringify(state)); } catch (e) {}
+            applyTheme();
+            renderAll();
+            isRemoteUpdate = false;
+          }
+        }, (err) => {
+          if (err && (err.code === 'PERMISSION_DENIED' || String(err).includes('permission_denied'))) {
+            setSyncBadge('locked');
+            showToast('DB Rules Locked — check Firebase Rules for your team code.');
+          } else {
+            setSyncBadge('local');
+          }
+        });
+      } catch (err) {
+        setSyncBadge('local');
+      }
+    }
+
+    function mergeState(defaults, incoming) {
+      const merged = JSON.parse(JSON.stringify(defaults));
+      if (incoming.theme) merged.theme = incoming.theme;
+      if (Array.isArray(incoming.athletes) && incoming.athletes.length === 6) {
+        merged.athletes = incoming.athletes.map((a, i) => ({
+          ...defaults.athletes[i],
+          ...a,
+          skills: { ...defaults.athletes[i].skills, ...(a.skills || {}) }
+        }));
+      }
+      if (incoming.assignments) {
+        if (Array.isArray(incoming.assignments.ps) && incoming.assignments.ps.length === 3) merged.assignments.ps = incoming.assignments.ps;
+        if (Array.isArray(incoming.assignments.ls) && incoming.assignments.ls.length === 3) merged.assignments.ls = incoming.assignments.ls;
+        if (Array.isArray(incoming.assignments.ug) && incoming.assignments.ug.length === 3) merged.assignments.ug = incoming.assignments.ug;
+      }
+      return merged;
+    }
+
+    function setSyncBadge(status) {
+      const badge = document.getElementById('syncBadge');
+      if (status === 'synced') {
+        badge.className = 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400';
+        badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Synced Live';
+      } else if (status === 'saving') {
+        badge.className = 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-400';
+        badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-sky-500 animate-pulse"></span>Saving...';
+      } else if (status === 'locked') {
+        badge.className = 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 dark:text-rose-400';
+        badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>DB Rules Locked';
+      } else {
+        badge.className = 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+        badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>Local Mode';
+      }
+    }
+
+    function saveState() {
+      if (isRemoteUpdate) return;
+      try {
+        if (teamKey) localStorage.setItem(LOCAL_KEY_PREFIX + teamKey, JSON.stringify(state));
+      } catch (e) {}
+
+      if (dbRef) {
+        setSyncBadge('saving');
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          dbRef.set(state).then(() => {
+            setSyncBadge('synced');
+          }).catch((err) => {
+            if (err && (err.code === 'PERMISSION_DENIED' || String(err).includes('permission_denied'))) {
+              setSyncBadge('locked');
+            } else {
+              setSyncBadge('local');
+            }
+          });
+        }, 250);
+      }
+    }
+
+    // =========================================
+    // THEME & NAVIGATION
+    // =========================================
+    function applyTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('themeIcon');
+      if (state.theme === 'light') {
+        html.classList.remove('dark');
+        icon.textContent = '🌙';
+      } else {
+        html.classList.add('dark');
+        icon.textContent = '☀️';
+      }
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      const vSkills = document.getElementById('viewSkills');
+      const vBoard = document.getElementById('viewBoard');
+      const bSkills = document.getElementById('tabBtnSkills');
+      const bBoard = document.getElementById('tabBtnBoard');
+
+      if (tab === 'skills') {
+        vSkills.classList.remove('hidden');
+        vBoard.classList.add('hidden');
+        bSkills.className = 'rounded-xl bg-slate-900 px-3 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm dark:bg-white dark:text-slate-950 transition';
+        bBoard.className = 'rounded-xl bg-slate-200/80 px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 transition';
+      } else {
+        vSkills.classList.add('hidden');
+        vBoard.classList.remove('hidden');
+        bBoard.className = 'rounded-xl bg-slate-900 px-3 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm dark:bg-white dark:text-slate-950 transition';
+        bSkills.className = 'rounded-xl bg-slate-200/80 px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 transition';
+      }
+    }
+
+    function selectAthlete(id) {
+      selectedAthleteId = id;
+      renderSkillsView();
+    }
+
+    function renderAll() {
+      renderSkillsView();
+      renderBoardView();
+    }
+
+    // =========================================
+    // TAB 1: TABBED SKILLS MATRIX
+    // =========================================
+    function renderSkillsView() {
+      const tabsEl = document.getElementById('athleteTabs');
+      tabsEl.innerHTML = state.athletes.map(a => {
+        const active = a.id === selectedAthleteId;
+        const genderColor = a.gender === 'F'
+          ? (active ? 'bg-pink-500 text-white shadow-sm' : 'bg-pink-500/10 text-pink-700 dark:text-pink-300 hover:bg-pink-500/20')
+          : (active ? 'bg-sky-500 text-white shadow-sm' : 'bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20');
+        return `
+          <button onclick="selectAthlete('${a.id}')"
+            class="flex flex-col items-center justify-center rounded-xl px-2 py-2.5 text-xs font-bold transition active:scale-95 ${genderColor}">
+            <span class="truncate max-w-full">${escapeHtml(a.name)}</span>
+            <span class="text-[10px] font-medium opacity-80">${a.gender}</span>
+          </button>
+        `;
+      }).join('');
+
+      const athlete = state.athletes.find(a => a.id === selectedAthleteId) || state.athletes[0];
+      const panel = document.getElementById('activeAthletePanel');
+
+      const nameCard = `
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 flex items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+              Athlete Name (${athlete.gender === 'F' ? 'Female' : 'Male'})
+            </label>
+            <input type="text" value="${escapeAttr(athlete.name)}"
+              oninput="updateAthleteName('${athlete.id}', this.value)"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-bold focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+          </div>
+          <span class="mt-5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold ${athlete.gender === 'F' ? 'bg-pink-500/15 text-pink-600 dark:text-pink-400' : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'}">
+            ${athlete.gender}
+          </span>
+        </div>
+      `;
+
+      const skillCards = MOVEMENTS.map(m => {
+        const val = athlete.skills[m.id] ?? (m.type === 'rating' ? 3 : 0);
+        if (m.type === 'rating') {
+          const buttons = [1, 2, 3, 4, 5].map(n => {
+            const isSelected = Number(val) === n;
+            return `
+              <button onclick="updateSkill('${athlete.id}', '${m.id}', ${n})"
+                class="h-12 rounded-xl text-sm font-extrabold transition active:scale-95 ${
+                  isSelected
+                    ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                }">
+                ${n}
+              </button>
+            `;
+          }).join('');
+          return `
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <div class="text-sm font-bold">${m.label}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">${m.event} · ${m.hint}</div>
+                </div>
+                <span class="shrink-0 rounded-lg bg-slate-100 px-2 py-1 text-xs font-bold dark:bg-slate-800">${val}/5</span>
+              </div>
+              <div class="grid grid-cols-5 gap-2">${buttons}</div>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 flex items-center justify-between gap-4">
+              <div class="min-w-0">
+                <div class="text-sm font-bold">${m.label}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">${m.event} · ${m.hint}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <input type="number" min="0" step="any" inputmode="decimal"
+                  value="${val > 0 ? val : ''}" placeholder="0"
+                  oninput="updateSkill('${athlete.id}', '${m.id}', parseFloat(this.value) || 0)"
+                  class="w-24 rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 text-right text-base font-extrabold focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 w-7">${m.unit}</span>
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+
+      panel.innerHTML = nameCard + skillCards;
+    }
+
+    function updateAthleteName(id, newName) {
+      const a = state.athletes.find(x => x.id === id);
+      if (!a) return;
+      a.name = newName;
+      // Update tab button label live without losing input focus
+      renderAthleteTabsOnly();
+      renderBoardView();
+      saveState();
+    }
+
+    function renderAthleteTabsOnly() {
+      const tabsEl = document.getElementById('athleteTabs');
+      tabsEl.innerHTML = state.athletes.map(a => {
+        const active = a.id === selectedAthleteId;
+        const genderColor = a.gender === 'F'
+          ? (active ? 'bg-pink-500 text-white shadow-sm' : 'bg-pink-500/10 text-pink-700 dark:text-pink-300 hover:bg-pink-500/20')
+          : (active ? 'bg-sky-500 text-white shadow-sm' : 'bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20');
+        return `
+          <button onclick="selectAthlete('${a.id}')"
+            class="flex flex-col items-center justify-center rounded-xl px-2 py-2.5 text-xs font-bold transition active:scale-95 ${genderColor}">
+            <span class="truncate max-w-full">${escapeHtml(a.name)}</span>
+            <span class="text-[10px] font-medium opacity-80">${a.gender}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateSkill(athleteId, skillId, value) {
+      const a = state.athletes.find(x => x.id === athleteId);
+      if (!a) return;
+      a.skills[skillId] = value;
+      const move = MOVEMENTS.find(m => m.id === skillId);
+      if (move && move.type === 'rating') {
+        renderSkillsView();
+      }
+      renderBoardView();
+      saveState();
+    }
+
+    // =========================================
+    // TAB 2: SUB-TEAM BOARD
+    // =========================================
+    function getAthlete(id) {
+      return state.athletes.find(a => a.id === id) || { id, name: '?', gender: '?', skills: {} };
+    }
+
+    function renderSelect(gender, selectedId, onChangeAttr) {
+      const list = state.athletes.filter(a => a.gender === gender);
+      return `
+        <select ${onChangeAttr}
+          class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+          ${list.map(a => `<option value="${a.id}" ${a.id === selectedId ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
+        </select>
+      `;
+    }
+
+    function hasDuplicates(arr) {
+      return new Set(arr).size !== arr.length;
+    }
+
+    function renderBoardView() {
+      // 1. Power Station
+      const psMeta = [
+        { title: 'Pair 1 (Starts on Bike)', task: '2 Rope Climbs + 8 Burpees to target', skill: 'rope', isTTB: false },
+        { title: 'Pair 2 (Starts on Part B)', task: '20 Partner Wallballs (6kg)', skill: 'wallballs', isTTB: false },
+        { title: 'Pair 3 (Starts on Rest)', task: '12 Synchro Toes-to-Bar', skill: 'ttb', isTTB: true }
+      ];
+      const psUsed = state.assignments.ps.flatMap(p => [p.m, p.f]);
+      document.getElementById('psWarning').classList.toggle('hidden', !hasDuplicates(psUsed));
+
+      document.getElementById('powerStationCards').innerHTML = state.assignments.ps.map((p, i) => {
+        const meta = psMeta[i];
+        const mAth = getAthlete(p.m);
+        const fAth = getAthlete(p.f);
+        const mVal = Number(mAth.skills[meta.skill] || 0);
+        const fVal = Number(fAth.skills[meta.skill] || 0);
+        const badge = meta.isTTB
+          ? `Min: ${Math.min(mVal, fVal)} · Sum: ${mVal + fVal} reps`
+          : `Score: ${mVal + fVal}/10`;
+        return `
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+            <div class="flex items-start justify-between gap-2 mb-2.5">
+              <div>
+                <div class="text-xs font-extrabold">${meta.title}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">${meta.task}</div>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div>
+                <span class="block text-[10px] font-bold uppercase text-sky-600 dark:text-sky-400 mb-0.5">Male</span>
+                ${renderSelect('M', p.m, `onchange="updateAssign('ps', ${i}, 'm', this.value)"`)}
+              </div>
+              <div>
+                <span class="block text-[10px] font-bold uppercase text-pink-600 dark:text-pink-400 mb-0.5">Female</span>
+                ${renderSelect('F', p.f, `onchange="updateAssign('ps', ${i}, 'f', this.value)"`)}
+              </div>
+            </div>
+            <div class="mt-3 rounded-lg bg-emerald-500/10 px-2.5 py-1.5 text-center text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+              ${badge}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 2. Lock, Stock & Two Barrels
+      const lsMeta = [
+        { title: 'Athlete 1', task: '1RM GTOH', skill: 'gtoh' },
+        { title: 'Athlete 2', task: '1 Clean + 2 Front Squats', skill: 'clean2fs' },
+        { title: 'Athlete 3', task: '1 Clean + 2 FS + 1 STOH', skill: 'clean2fs_stoh' }
+      ];
+      const lsUsed = state.assignments.ls.flatMap(p => [p.f, p.m]);
+      document.getElementById('lsWarning').classList.toggle('hidden', !hasDuplicates(lsUsed));
+
+      let totalKg = 0;
+      document.getElementById('lockStockCards').innerHTML = state.assignments.ls.map((p, i) => {
+        const meta = lsMeta[i];
+        const fVal = Number(getAthlete(p.f).skills[meta.skill] || 0);
+        const mVal = Number(getAthlete(p.m).skills[meta.skill] || 0);
+        totalKg += (fVal + mVal);
+        return `
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+            <div class="mb-2.5">
+              <div class="text-xs font-extrabold">${meta.title}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">${meta.task}</div>
+            </div>
+            <div class="space-y-2">
+              <div>
+                <div class="flex justify-between text-[10px] font-bold uppercase text-pink-600 dark:text-pink-400 mb-0.5">
+                  <span>Female (Lifts 1st)</span><span>${fVal} kg</span>
+                </div>
+                ${renderSelect('F', p.f, `onchange="updateAssign('ls', ${i}, 'f', this.value)"`)}
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] font-bold uppercase text-sky-600 dark:text-sky-400 mb-0.5">
+                  <span>Male (Lifts 2nd)</span><span>${mVal} kg</span>
+                </div>
+                ${renderSelect('M', p.m, `onchange="updateAssign('ls', ${i}, 'm', this.value)"`)}
+              </div>
+            </div>
+            <div class="mt-3 rounded-lg bg-emerald-500/10 px-2.5 py-1.5 text-center text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+              Combined: ${fVal + mVal} kg
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('lsTotalBadge').textContent = `Total: ${totalKg} kg`;
+
+      // 3. The Underground (3 x M/F pairs of 10 synchro burpees)
+      const ugUsed = state.assignments.ug.flatMap(p => [p.m, p.f]);
+      document.getElementById('ugWarning').classList.toggle('hidden', !hasDuplicates(ugUsed));
+
+      document.getElementById('undergroundCards').innerHTML = state.assignments.ug.map((p, i) => {
+        const wormHolders = state.athletes
+          .filter(a => a.id !== p.m && a.id !== p.f)
+          .map(a => a.name)
+          .join(', ');
+        return `
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+            <div class="mb-2.5">
+              <div class="text-xs font-extrabold">Pair ${i + 1} (10 Reps)</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">Synchro Line-Facing Burpees</div>
+            </div>
+            <div class="space-y-2">
+              <div>
+                <span class="block text-[10px] font-bold uppercase text-sky-600 dark:text-sky-400 mb-0.5">Male</span>
+                ${renderSelect('M', p.m, `onchange="updateAssign('ug', ${i}, 'm', this.value)"`)}
+              </div>
+              <div>
+                <span class="block text-[10px] font-bold uppercase text-pink-600 dark:text-pink-400 mb-0.5">Female</span>
+                ${renderSelect('F', p.f, `onchange="updateAssign('ug', ${i}, 'f', this.value)"`)}
+              </div>
+            </div>
+            <div class="mt-3 rounded-lg bg-slate-200/70 px-2.5 py-2 text-[11px] text-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
+              <span class="font-bold">Holding Worm (4):</span> ${escapeHtml(wormHolders)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateAssign(eventKey, idx, slot, athleteId) {
+      state.assignments[eventKey][idx][slot] = athleteId;
+      renderBoardView();
+      saveState();
+    }
+
+    // =========================================
+    // AUTO-SUGGEST OPTIMIZER
+    // =========================================
+    function permutations(arr) {
+      if (arr.length <= 1) return [arr];
+      const res = [];
+      for (let i = 0; i < arr.length; i++) {
+        const rest = arr.slice(0, i).concat(arr.slice(i + 1));
+        for (const p of permutations(rest)) res.push([arr[i], ...p]);
+      }
+      return res;
+    }
+
+    function autoSuggest() {
+      const males = state.athletes.filter(a => a.gender === 'M');
+      const females = state.athletes.filter(a => a.gender === 'F');
+      const mPerms = permutations(males);
+      const fPerms = permutations(females);
+
+      // Normalize TTB max set to 0-5 scale
+      const maxTTB = Math.max(1, ...state.athletes.map(a => Number(a.skills.ttb || 0)));
+
+      // 1. Power Station optimal M/F pairings
+      let bestPSScore = -1;
+      let bestPS = state.assignments.ps;
+      for (const mp of mPerms) {
+        for (const fp of fPerms) {
+          const ropeScore = Number(mp[0].skills.rope || 0) + Number(fp[0].skills.rope || 0);
+          const wbScore = Number(mp[1].skills.wallballs || 0) + Number(fp[1].skills.wallballs || 0);
+          const ttbMinNorm = (Math.min(Number(mp[2].skills.ttb || 0), Number(fp[2].skills.ttb || 0)) / maxTTB) * 10;
+          const total = ropeScore + wbScore + ttbMinNorm;
+          if (total > bestPSScore) {
+            bestPSScore = total;
+            bestPS = [
+              { m: mp[0].id, f: fp[0].id },
+              { m: mp[1].id, f: fp[1].id },
+              { m: mp[2].id, f: fp[2].id }
+            ];
+          }
+        }
+      }
+      state.assignments.ps = bestPS;
+
+      // 2. Lock, Stock & Two Barrels max total kg
+      const lifts = ['gtoh', 'clean2fs', 'clean2fs_stoh'];
+      let bestFScore = -1, bestF = females.map(a => a.id);
+      for (const fp of fPerms) {
+        const s = fp.reduce((acc, a, i) => acc + Number(a.skills[lifts[i]] || 0), 0);
+        if (s > bestFScore) { bestFScore = s; bestF = fp.map(a => a.id); }
+      }
+      let bestMScore = -1, bestM = males.map(a => a.id);
+      for (const mp of mPerms) {
+        const s = mp.reduce((acc, a, i) => acc + Number(a.skills[lifts[i]] || 0), 0);
+        if (s > bestMScore) { bestMScore = s; bestM = mp.map(a => a.id); }
+      }
+      state.assignments.ls = [
+        { f: bestF[0], m: bestM[0] },
+        { f: bestF[1], m: bestM[1] },
+        { f: bestF[2], m: bestM[2] }
+      ];
+
+      // 3. The Underground (3 balanced M/F pairs)
+      state.assignments.ug = [
+        { m: males[0].id, f: females[0].id },
+        { m: males[1].id, f: females[1].id },
+        { m: males[2].id, f: females[2].id }
+      ];
+
+      saveState();
+      renderBoardView();
+      switchTab('board');
+      showToast('Sub-teams optimized!');
+    }
+
+    // =========================================
+    // COPY WHATSAPP / INVITE / RESET
+    // =========================================
+    function copyWhatsApp() {
+      const n = (id) => getAthlete(id).name;
+      const ps = state.assignments.ps;
+      const ls = state.assignments.ls;
+      const ug = state.assignments.ug;
+
+      const text = [
+        '*TURF LONDON WINTER FESTIVAL 2027 — SUB-TEAMS*',
+        '',
+        '*Power Station (3 M/F Pairs)*',
+        `• Pair 1 (Rope Climbs): ${n(ps[0].m)} + ${n(ps[0].f)}`,
+        `• Pair 2 (Wallballs): ${n(ps[1].m)} + ${n(ps[1].f)}`,
+        `• Pair 3 (Synchro TTB): ${n(ps[2].m)} + ${n(ps[2].f)}`,
+        '',
+        '*Lock, Stock & Two Barrels (F first, M second)*',
+        `• 1RM GTOH: ${n(ls[0].f)} / ${n(ls[0].m)}`,
+        `• 1 Clean + 2 FS: ${n(ls[1].f)} / ${n(ls[1].m)}`,
+        `• 1 Clean + 2 FS + 1 STOH: ${n(ls[2].f)} / ${n(ls[2].m)}`,
+        '',
+        '*The Underground (3 × 10 Synchro Burpees)*',
+        `• Pair 1 (10 reps): ${n(ug[0].m)} + ${n(ug[0].f)}`,
+        `• Pair 2 (10 reps): ${n(ug[1].m)} + ${n(ug[1].f)}`,
+        `• Pair 3 (10 reps): ${n(ug[2].m)} + ${n(ug[2].f)}`
+      ].join('\n');
+
+      navigator.clipboard?.writeText(text).then(() => {
+        showToast('WhatsApp summary copied!');
+      }).catch(() => showToast('Could not copy automatically.'));
     }
 
     function copyInviteLink() {
-      if (!teamKey) {
-        showAuthGate();
-        return;
-      }
-      const url = new URL(window.location.href);
-      url.searchParams.set('team', teamKey);
-      const ta = document.createElement('textarea');
-      ta.value = url.toString();
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('Invite link copied for WhatsApp!');
-      } catch (e) {
-        showToast('Could not copy invite link');
-      }
-      document.body.removeChild(ta);
+      const base = window.location.origin + window.location.pathname;
+      const link = teamKey ? `${base}?team=${encodeURIComponent(teamKey)}` : window.location.href;
+      navigator.clipboard?.writeText(link).then(() => {
+        showToast('Invite link copied!');
+      }).catch(() => showToast('Could not copy link.'));
     }
 
-    // Initialize
-    applyTheme();
-    renderRosterBar();
-    renderSkillsTable();
-    renderBoard();
-    switchTab('skills');
-    initFirebase();
+    function openResetModal() { document.getElementById('resetModal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('resetModal').classList.add('hidden'); }
+    function confirmReset() {
+      closeResetModal();
+      state = getDefaultState();
+      applyTheme();
+      renderAll();
+      saveState();
+      showToast('Team board reset.');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2500);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function escapeAttr(s) { return escapeHtml(s); }
+
+    init();
   </script>
 </body>
 </html>
